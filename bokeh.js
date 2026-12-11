@@ -17,5 +17,10 @@ export function bokeh(canvas,{reduced=false}={}){
  function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
   for(const p of P){if(!reduced){p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y<-50){p.y=H+40;p.x=rnd(0,W)}if(p.x<-50)p.x=W+40;if(p.x>W+50)p.x=-40}disc(p,p.a*(.75+.25*Math.sin(now/1000*p.sp+p.ph)))}
   for(const s of S){const tw=Math.max(0,Math.sin(now/1000*s.sp+s.ph));star(s,reduced?.4:tw*tw)}x.globalCompositeOperation='source-over'}
- const ro=new ResizeObserver(()=>{resize();seed()});ro.observe(canvas);resize();seed();raf=requestAnimationFrame(frame);
+ // resize without re-seeding: keep every light where it is (scaled), so a collapsing URL bar or rotation never makes the background jump
+ let pend=0;function onResize(){const oW=W,oH=H;resize();if(!oW||!oH||!P.length){seed();return}
+  const sx=W/oW,sy=H/oH;for(const p of P){p.x*=sx;p.y*=sy}for(const s of S){s.x*=sx;s.y*=sy}
+  const want=Math.round(W*H/9000);while(P.length<want){const big=Math.random()<.25,c=COLS[Math.random()<.18?3:Math.floor(Math.random()*5)];P.push({x:rnd(0,W),y:rnd(0,H),r:big?rnd(18,46):rnd(3,13),c,a:big?rnd(.14,.3):rnd(.35,.8),vx:rnd(-6,6),vy:rnd(-10,-2),ph:rnd(0,6.28),sp:rnd(.3,1.1)})}
+  if(P.length>want*1.3)P.length=want}
+ const ro=new ResizeObserver(()=>{cancelAnimationFrame(pend);pend=requestAnimationFrame(onResize)});ro.observe(canvas);resize();seed();raf=requestAnimationFrame(frame);
  return ()=>{cancelAnimationFrame(raf);ro.disconnect()}}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
 <title>Silvester-Countdown · CK by Christian Köhler</title>
 <meta name="description" content="Eine path-traced Taschenuhr zählt die letzte Minute des Jahres herunter – mit aufspringendem Deckel und Feuerwerk um Mitternacht.">
 <meta name="author" content="Christian Köhler">
@@ -13,11 +13,12 @@
 <link rel="icon" href="favicon.png">
 <style>
 :root{--pivx:50%;--pivy:34.51%}
-html,body{margin:0;height:100%;overflow:hidden;color:#e9eef4;font:14px system-ui,sans-serif;background:radial-gradient(110% 80% at 50% 30%,#1a1410,#040507 75%)}
-#bk,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;color:#e9eef4;font:14px system-ui,sans-serif;background:radial-gradient(110% 80% at 50% 30%,#1a1410,#040507 75%)}
+#bk,#fx{position:fixed;left:0;top:0;width:100vw;height:100lvh;pointer-events:none}
 #fx{z-index:3}
-.watch{position:absolute;left:50%;top:max(3vh,env(safe-area-inset-top));width:min(86vw,calc(86vh * 1000 / 1883));aspect-ratio:1000/1883;transform:translateX(-50%);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.watch{position:absolute;left:50%;top:max(3svh,env(safe-area-inset-top));width:min(86vw,calc(86svh * 1000 / 1883));aspect-ratio:1000/1883;transform:translateX(-50%);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .watch img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
+.rot{position:absolute;inset:0;overflow:hidden;pointer-events:none}  /* rotating layers must not widen the page (mobile zoom-out) */
 .hand{transform-origin:var(--pivx) var(--pivy);filter:drop-shadow(-.4vh .7vh .5vh #000a)}
 #balance{transform-origin:53.5% 37.61%}
 .lidf{opacity:0;filter:drop-shadow(-.3vh .8vh .8vh #000b)}
@@ -44,10 +45,10 @@ html,body{margin:0;height:100%;overflow:hidden;color:#e9eef4;font:14px system-ui
 <div class="watch" id="watch" title="Antippen: Deckel auf/zu" role="img" aria-label="Taschenuhr mit Silvester-Countdown">
  <div class="load" id="load">lädt …</div>
  <img id="case" src="layers/case.webp" alt="">
- <img id="balance" src="layers/balance.webp" alt="">
+ <div class="rot"><img id="balance" src="layers/balance.webp" alt="">
  <img id="hour" class="hand" src="layers/hour.webp" alt="">
  <img id="minute" class="hand" src="layers/minute.webp" alt="">
- <img id="second" class="hand" src="layers/second.webp" alt="">
+ <img id="second" class="hand" src="layers/second.webp" alt=""></div>
  <div class="refl" id="refl"></div>
  <div id="lids"></div>
  <div class="count" id="count" aria-live="polite"><div class="n" id="cn"></div><div class="s" id="cs"></div></div>
@@ -86,7 +87,7 @@ $('watch').onclick=()=>{userLid=true;setLid(lidTo>90?0:180);$('tip').style.opaci
 // ---- fireworks (light particles) + reflection in the crystal ----
 const fx=$('fx'),c=fx.getContext('2d');let P=[],glow=[0,0,0,0];
 function fit(){const d=Math.min(2,devicePixelRatio||1);fx.width=fx.clientWidth*d;fx.height=fx.clientHeight*d;c.setTransform(d,0,0,d,0,0)}
-new ResizeObserver(fit).observe(fx);
+let fitP=0;new ResizeObserver(()=>{cancelAnimationFrame(fitP);fitP=requestAnimationFrame(fit)}).observe(fx);
 const COL=[[255,210,120],[255,120,90],[120,200,255],[200,140,255],[255,255,230],[120,255,180]];
 function burst(big=true){const W=fx.clientWidth,H=fx.clientHeight,x=W*(.15+.7*Math.random()),y=H*(.12+.4*Math.random()),col=COL[Math.random()*COL.length|0],n=reduced?30:(big?120:80);
   for(let i=0;i<n;i++){const a=Math.random()*6.283,v=60+Math.random()*190;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.45+Math.random()*.5,col})}glow=[...col,big?1:.6]}
