@@ -101,10 +101,12 @@ function zoomAt(cx,cy,f){const nz=Math.max(1,Math.min(5,Z*f));TX=cx-(cx-TX)*(nz/
 addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.deltaMode?.05:.0016)))},{passive:false});
 addEventListener('keydown',e=>{const c=[innerWidth/2,innerHeight/2];if(e.key==='+'||e.key==='=')zoomAt(...c,1.4);else if(e.key==='-')zoomAt(...c,1/1.4);else if(e.key==='0'){Z=1;applyZ()}});
 stage.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||Z===1)return;drag={x:e.clientX,y:e.clientY,tx:TX,ty:TY};moved=false;stage.classList.add('drag');stage.setPointerCapture(e.pointerId)});
-stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;TX=drag.tx+dx;TY=drag.ty+dy;applyZ()});
+stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;TX=drag.tx+dx;TY=drag.ty+dy;applyZ()});
 stage.addEventListener('pointerup',()=>{drag=null;stage.classList.remove('drag')});
 stage.addEventListener('dblclick',e=>{clearTimeout(clickT);zoomAt(e.clientX,e.clientY,Z>1.5?1/Z:2.6)});
-$('watch').addEventListener('click',e=>{if(moved){moved=false;return}if(matchMedia('(pointer:fine)').matches){clearTimeout(clickT);clickT=setTimeout(toggleLid,260)}else toggleLid()});
+// the click is caught on the stage (pointer capture while zoomed sends it there) and counts when it lands on the watch
+stage.addEventListener('click',e=>{if(moved){moved=false;return}const r=$('watch').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+  if(matchMedia('(pointer:fine)').matches){clearTimeout(clickT);clickT=setTimeout(toggleLid,260)}else toggleLid()});
 // ---- fireworks (light particles) + reflection in the crystal ----
 const fx=$('fx'),c=fx.getContext('2d');let P=[],glow=[0,0,0,0];
 function fit(){const d=Math.min(2,devicePixelRatio||1);fx.width=fx.clientWidth*d;fx.height=fx.clientHeight*d;c.setTransform(d,0,0,d,0,0)}
