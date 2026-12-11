@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<title>Frohes neues Jahr · Alkje &amp; Christian</title>
+<meta name="description" content="Eine path-traced Taschenuhr zählt die letzte Minute des Jahres herunter – mit aufspringendem Deckel und Feuerwerk um Mitternacht.">
+<meta name="author" content="Christian Köhler">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Frohes neues Jahr – Alkje &amp; Christian">
+<meta property="og:description" content="Ein Silvester-Countdown mit Taschenuhr und Feuerwerk – von Alkje &amp; Christian.">
+<meta property="og:image" content="https://thedaimos.github.io/Silvester-countdown-pub/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050506">
+<link rel="icon" href="../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Parisienne&display=swap" rel="stylesheet">
+<style>
+:root{--pivx:50%;--pivy:34.51%}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;color:#e9eef4;font:14px system-ui,sans-serif;background:radial-gradient(110% 80% at 50% 30%,#1a1410,#040507 75%)}
+#bk,#fx{position:fixed;left:0;top:0;width:100vw;height:100lvh;pointer-events:none}
+#fx{z-index:3}
+#fwhost{position:fixed;left:0;top:0;width:100vw;height:100lvh;pointer-events:none;overflow:hidden}
+.watch{position:absolute;left:50%;top:max(3svh,env(safe-area-inset-top));width:min(80vw,calc(79svh * 1000 / 1883));aspect-ratio:1000/1883;transform:translateX(-50%);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.watch img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
+.rot{position:absolute;inset:0;overflow:hidden;pointer-events:none}  /* rotating layers must not widen the page (mobile zoom-out) */
+.hand{transform-origin:var(--pivx) var(--pivy);will-change:transform}
+#balance{transform-origin:53.5% 37.61%;will-change:transform}
+.lidf{opacity:0}
+.refl{position:absolute;left:14.5%;top:16.5%;width:71%;aspect-ratio:1;border-radius:50%;mix-blend-mode:screen;pointer-events:none;opacity:0}
+.count{position:absolute;left:0;right:0;top:77%;transform:translateY(-50%);text-align:center;pointer-events:none;transition:opacity .8s}
+.count .n{font:italic 600 min(9vh,13vw,84px)/1.05 Georgia,'Times New Roman',serif;padding-bottom:.2vh;background:linear-gradient(180deg,#fff,#e9eef4 45%,#b8c3cf 70%,#8f9bab);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .4vh .6vh #000c)}
+.count .n.small{font-size:min(6vh,9vw,56px)}
+.count .s{color:#c4ccd8;font-size:min(1.2vh,2.2vw,10px);letter-spacing:.12em;margin-top:.5vh}
+.watch img.sigb{position:absolute;inset:auto;left:50%;top:100.5%;width:52%;height:auto;transform:translateX(-50%);opacity:0;transition:opacity 3s ease-in-out;pointer-events:none;filter:drop-shadow(0 .3vh .5vh #000c)}
+.greet{position:absolute;left:-20%;right:-20%;top:100.8%;text-align:center;opacity:0;transition:opacity 3s ease-in-out;pointer-events:none;filter:drop-shadow(0 .3vh .5vh #000d)}
+.greet .w{font:italic 500 min(2.3vh,4.4vw,22px)/1 'Cormorant Garamond',Georgia,serif;letter-spacing:.08em;color:#d9c08a}
+.greet .names{font:400 min(5vh,9.6vw,48px)/1.2 'Parisienne','Brush Script MT',cursive;background:linear-gradient(180deg,#fff4cf,#f0c870 42%,#c48a2c 72%,#8e5d17);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .2em}
+.flash{position:fixed;inset:0;background:radial-gradient(circle at 50% 34%,#fff,#ffe9b0 20%,#0000 60%);opacity:0;pointer-events:none;z-index:4}
+.ctl{position:fixed;right:10px;top:10px;display:none;flex-wrap:wrap;gap:6px;z-index:6;max-width:70vw;justify-content:flex-end}
+.demo .ctl{display:flex}
+.ctl button{background:#151c27cc;color:#e9eef4;border:1px solid #3a4a60;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}
+.badge{position:fixed;left:12px;top:12px;font-size:12px;opacity:.6;z-index:6;display:none}.demo .badge{display:block}
+.tip{position:fixed;left:0;right:0;bottom:max(1.5vh,env(safe-area-inset-bottom));text-align:center;font-size:11px;color:#8a8f99;letter-spacing:.08em;opacity:.0;transition:opacity 1.5s;pointer-events:none}
+#stage{position:fixed;inset:0;transform-origin:0 0;will-change:transform}
+#stage.zoomed{cursor:grab}#stage.drag{cursor:grabbing}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#8a97a8;z-index:1}
+@media (prefers-reduced-motion:reduce){.count,.watch img.sigb{transition:none}}
+</style></head><body>
+<canvas id="bk"></canvas>
+<div id="fwhost" aria-hidden="true"></div>
+<div class="badge" id="badge">Live</div>
+<div class="ctl">
+ <button id="live">Live</button><button id="dec">Dezember</button><button id="eve">31.12. 20:00</button><button id="nye">ab 23:58:45</button><button id="nye2">ab 23:59:50</button><button id="ny1">01.01. 00:20</button><button id="after">03.01. Nachklang</button><button id="sigbtn">Signatur: an</button>
+</div>
+<div id="stage">
+<div class="watch" id="watch" title="Antippen: Deckel auf/zu" role="img" aria-label="Taschenuhr mit Silvester-Countdown">
+ <div class="load" id="load">lädt …</div>
+ <img id="case" src="../layers/case.webp" alt="">
+ <div class="rot"><img id="balance" src="../layers/balance.webp" alt="">
+ <img id="hour" class="hand" src="../layers/hour.webp" alt="">
+ <img id="minute" class="hand" src="../layers/minute.webp" alt="">
+ <img id="second" class="hand" src="../layers/second.webp" alt=""></div>
+ <div class="refl" id="refl"></div>
+ <div id="lids"></div>
+ <div class="count" id="count" aria-live="polite"><div class="n" id="cn"></div><div class="s" id="cs"></div></div>
+ <div id="sigb" class="greet"><div class="w">wünschen</div><div class="names">Alkje &amp; Christian</div></div>
+</div>
+</div>
+<div class="tip" id="tip">ANTIPPEN ÖFFNET DEN DECKEL</div>
+<div class="flash" id="flash"></div>
+<canvas id="fx"></canvas>
+<script type="module">
+import {bokeh} from '../bokeh.js';
+import {Engine,PLIST,VLIST} from '../fw/engine.js';
+const $=id=>document.getElementById(id),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const Q=new URLSearchParams(location.search);if(Q.has('demo'))document.body.classList.add('demo');
+// ---- time (device local time; demo buttons shift it) ----
+let offset=0;const now=()=>new Date(Date.now()+offset);
+function at(mo,da,h,m,s){const y=new Date().getFullYear(),yy=mo===0&&new Date().getMonth()===11?y+1:y;offset=new Date(yy,mo,da,h,m,s).getTime()-Date.now();$('badge').textContent='simuliert';userLid=false;setLid(0,true);fired=false;prev=''}
+$('live').onclick=()=>{offset=0;$('badge').textContent='Live';userLid=false;setLid(0,true);prev=''};
+$('dec').onclick=()=>at(11,12,18,0,0);$('eve').onclick=()=>at(11,31,20,0,0);$('nye').onclick=()=>at(11,31,23,58,45);$('nye2').onclick=()=>at(11,31,23,59,50);
+$('ny1').onclick=()=>at(0,1,0,20,0);$('after').onclick=()=>at(0,3,11,0,0);
+// ---- calendar phases ----
+// december: Dec 1–30 · eve: Dec 31 until 23:58 · countdown: 23:58–24:00 · party: Jan 1 00:00–00:30 · after: until Jan 6 · normal
+function phase(d){const mo=d.getMonth(),da=d.getDate(),h=d.getHours(),m=d.getMinutes();
+  if(mo===11&&da<31)return 'december';
+  if(mo===11&&da===31)return h===23&&m>=58?'countdown':'eve';
+  if(mo===0&&da===1&&h===0&&m<30)return 'party';
+  if(mo===0&&da<=6)return 'after';
+  return 'normal'}
+// ---- lid: 19 rendered angles, cross-faded; spring with a bounce at the stop ----
+const lids=[...Array(19)].map((_,i)=>{const im=new Image();im.src=`../layers/lid/lid_${String(i*10).padStart(3,'0')}.webp`;im.className='lidf';im.alt='';$('lids').appendChild(im);return im});
+let lidFrom=0,lidTo=0,lidT0=0,lidAng=0,userLid=false;
+function setLid(target,instant){lidFrom=lidAng;lidTo=target;lidT0=performance.now();if(instant){lidFrom=target;lidAng=target}}
+function lidAt(t){const d=lidTo-lidFrom;if(!d||reduced)return lidTo;
+  if(d>0){let th=180*(1-Math.exp(-6*t)*(Math.cos(11*t)+6/11*Math.sin(11*t)));th=lidFrom+(th/180)*d;return th>180?360-th:th}
+  const k=Math.min(1,t/.45);return lidFrom+d*(k*k*(3-2*k))}
+const lidOp=new Array(19).fill(-1);
+function drawLid(a){lidAng=a;const f=Math.max(0,Math.min(18,a/10)),i=Math.floor(f),w=f-i;for(let j=0;j<19;j++){const o=j===i?1-w*(j<18?1:0):j===i+1?w:0,r=Math.round(o*100)/100;if(r!==lidOp[j]){lidOp[j]=r;lids[j].style.opacity=r}}}
+function toggleLid(){userLid=true;setLid(lidTo>90?0:180);$('tip').style.opacity=0}
+// ---- zoom for desktop browsers: mouse wheel, double-click, drag to pan, + / - / 0 keys (touch keeps native pinch) ----
+const stage=$('stage');let Z=1,TX=0,TY=0,drag=null,moved=false,clickT=0;
+function applyZ(){if(Z<=1.001){Z=1;TX=0;TY=0}
+  const W=innerWidth,H=innerHeight;TX=Math.min(0,Math.max(W-W*Z,TX));TY=Math.min(0,Math.max(H-H*Z,TY));
+  stage.style.transform=Z===1?'':`translate(${TX}px,${TY}px) scale(${Z})`;stage.classList.toggle('zoomed',Z>1);if(Z>1.15)loadHi()}
+function zoomAt(cx,cy,f){const nz=Math.max(1,Math.min(5,Z*f));TX=cx-(cx-TX)*(nz/Z);TY=cy-(cy-TY)*(nz/Z);Z=nz;applyZ()}
+addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.deltaMode?.05:.0016)))},{passive:false});
+addEventListener('keydown',e=>{const c=[innerWidth/2,innerHeight/2];if(e.key==='+'||e.key==='=')zoomAt(...c,1.4);else if(e.key==='-')zoomAt(...c,1/1.4);else if(e.key==='0'){Z=1;applyZ()}});
+stage.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||Z===1)return;drag={x:e.clientX,y:e.clientY,tx:TX,ty:TY};moved=false;stage.classList.add('drag');stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;TX=drag.tx+dx;TY=drag.ty+dy;applyZ()});
+stage.addEventListener('pointerup',()=>{drag=null;stage.classList.remove('drag')});
+stage.addEventListener('dblclick',e=>{clearTimeout(clickT);zoomAt(e.clientX,e.clientY,Z>1.5?1/Z:2.6)});
+// the click is caught on the stage (pointer capture while zoomed sends it there) and counts when it lands on the watch
+stage.addEventListener('click',e=>{if(moved){moved=false;return}const r=$('watch').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+  if(matchMedia('(pointer:fine)').matches){clearTimeout(clickT);clickT=setTimeout(toggleLid,260)}else toggleLid()});
+// ---- fireworks (light particles) + reflection in the crystal ----
+const fx=$('fx'),c=fx.getContext('2d');let P=[],glow=[0,0,0,0];
+function fit(){const d=Math.min(2,devicePixelRatio||1);fx.width=fx.clientWidth*d;fx.height=fx.clientHeight*d;c.setTransform(d,0,0,d,0,0)}
+let fitP=0;new ResizeObserver(()=>{cancelAnimationFrame(fitP);fitP=requestAnimationFrame(fit)}).observe(fx);
+const COL=[[255,210,120],[255,120,90],[120,200,255],[200,140,255],[255,255,230],[120,255,180]];
+function burst(big=true){const W=fx.clientWidth,H=fx.clientHeight,x=W*(.15+.7*Math.random()),y=H*(.12+.4*Math.random()),col=COL[Math.random()*COL.length|0],n=reduced?30:(big?120:80);
+  for(let i=0;i<n;i++){const a=Math.random()*6.283,v=60+Math.random()*190;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.45+Math.random()*.5,col})}glow=[...col,big?1:.6]}
+let lastF=performance.now();
+let fxDirty=true;
+function fxFrame(t){const dt=Math.min(.05,(t-lastF)/1000);lastF=t;if(!P.length&&!fxDirty){glow[3]*=Math.pow(.25,dt);const R=$('refl');R.style.opacity=glow[3]*.55;R.style.background=`radial-gradient(circle at 30% 25%,rgba(${glow[0]},${glow[1]},${glow[2]},.9),rgba(${glow[0]},${glow[1]},${glow[2]},.15) 45%,transparent 70%)`;return}fxDirty=P.length>0;c.globalCompositeOperation='destination-out';c.fillStyle='rgba(0,0,0,.28)';c.fillRect(0,0,fx.clientWidth,fx.clientHeight);c.globalCompositeOperation='lighter';
+  P=P.filter(p=>(p.l-=dt*p.d)>0);for(const p of P){p.vy+=70*dt;p.vx*=.985;p.vy*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt;const [r,g,b]=p.col;c.fillStyle=`rgba(${r},${g},${b},${p.l})`;c.beginPath();c.arc(p.x,p.y,1.6+p.l,0,6.283);c.fill()}
+  glow[3]*=Math.pow(.25,dt);const R=$('refl');R.style.opacity=glow[3]*.55;R.style.background=`radial-gradient(circle at 30% 25%,rgba(${glow[0]},${glow[1]},${glow[2]},.9),rgba(${glow[0]},${glow[1]},${glow[2]},.15) 45%,transparent 70%)`}
+// ---- fireworks engine (own physics engine from Physical-Mechanics-FX): full programmes at midnight, single shells later ----
+let eng=null,engP=null,progI=0,partyOn=false,nextSingle=0;
+const PROGS=['grand','golden','classic','japanese','silver','mega','bombardment'];
+const SINGLES=['heart','star','willow','goldRain','silverWillow','kugelblitz','chrysanthemum','peony','dahlia','brocade','kamuro','palm','ring','saturn'].filter(n=>PLIST.includes(n));
+const xs=()=>Math.min(1,(innerWidth/2)/(innerHeight/330)/260);          // squeeze the show horizontally on portrait phones
+function getEngine(){if(!engP){engP=Engine.create($('fwhost'),{seed:(Date.now()%99991)|0,opts:{reducedMotion:reduced,quality:2,density:.85}}).then(e=>{eng=e;
+    e.page=dpr=>({s:innerHeight/330*dpr,offX:-innerWidth/2*dpr,offY:0,cardH:innerHeight*dpr*.99});
+    e.sim.place=ev=>{ev.x*=xs();ev.z*=.6};e.start();return e}).catch(err=>{console.warn('[fireworks]',err);return null})}return engP}
+function engineTick(ph,t){
+  if(ph==='party'||ph==='after'){getEngine();if(!eng)return;if(!eng.running)eng.start();const S=eng.sim;
+    if(ph==='party'){if(!partyOn||S.done){partyOn=true;S.reset();S.programme(PROGS[progI++%PROGS.length])}}
+    else{partyOn=false;if(t>nextSingle){if(nextSingle)S.single(SINGLES[Math.random()*SINGLES.length|0],Math.random()*VLIST.length|0,(Math.random()-.5)*320*xs());nextSingle=t+20000+Math.random()*20000}}
+    // reflection in the crystal follows the brightest light of the show
+    let best=null,bi=0;for(const L of S.fx.lights){const v=L.i*Math.exp(-(S.t-L.t0)/L.tau);if(v>bi){bi=v;best=L}}
+    if(best&&bi>.05){const k=Math.max(best.r,best.g,best.b)<=1?255:1;glow=[best.r*k|0,best.g*k|0,best.b*k|0,Math.min(1,bi*.8)]}}
+  else if(eng&&eng.running){eng.stop();partyOn=false;nextSingle=0;eng.sim.reset()}}
+// ---- signature: 'newyear' (default: fades in from 00:00:10 over ~3 s) | 'always' | 'off' ----
+const SIGMODE=Q.get('sig')||'newyear';let sigOn=SIGMODE!=='off';
+$('sigbtn').textContent='Signatur: '+(sigOn?'an':'aus');$('sigbtn').onclick=()=>{sigOn=!sigOn;$('sigbtn').textContent='Signatur: '+(sigOn?'an':'aus')};
+// ---- main loop ----
+let fired=false,nextBurst=0,prev='',first=true;
+function frame(t){requestAnimationFrame(frame);const d=now(),s=d.getSeconds()+d.getMilliseconds()/1000,m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;
+  const beat=Math.floor(s*5)/5,tau=s-beat,over=reduced?0:.9*Math.exp(-tau*55)*Math.sin(tau*95);
+  $('second').style.transform=`rotate(${beat*6+over}deg)`;$('minute').style.transform=`rotate(${m*6}deg)`;$('hour').style.transform=`rotate(${h*30}deg)`;
+  $('balance').style.transform=`rotate(${reduced?0:Math.sin(t/1000*2.5*6.283)*220}deg)`;
+  const ph=phase(d),hh=d.getHours(),mm=d.getMinutes(),cn=$('cn'),cs=$('cs'),cnt=$('count');
+  const nextYear=d.getMonth()===11?d.getFullYear()+1:d.getFullYear();
+  // lid automation (a tap by the viewer always wins)
+  if(!userLid){
+    if(ph==='countdown'&&mm===59&&lidTo!==180)setLid(180);
+    if((ph==='party'||ph==='after')&&lidTo!==180)setLid(180,first||prev!=='countdown');
+    if((ph==='normal'||ph==='december'||ph==='eve'||(ph==='countdown'&&mm===58))&&prev!==ph&&prev)setLid(0)}
+  drawLid(lidAt((t-lidT0)/1000));
+  let show=0,big=true;
+  if(ph==='countdown'){const left=(60-mm)*60-s,L=Math.ceil(left);show=1;cn.textContent=L<=10?String(L):`${Math.floor(L/60)}:${String(L%60).padStart(2,'0')}`;cs.textContent='BIS MITTERNACHT'}
+  else if(ph==='party'){show=1;cn.textContent=String(d.getFullYear());cs.textContent='FROHES NEUES JAHR';
+    if(!fired&&prev==='countdown'){fired=true;$('flash').animate([{opacity:0},{opacity:.95},{opacity:0}],{duration:reduced?1:1400,easing:'ease-out'})}}
+  else if(ph==='after'){show=lidAng>120?1:0;big=false;cn.textContent=String(d.getFullYear());cs.textContent='FROHES NEUES JAHR';
+}
+  else if(ph==='december'){show=lidAng>120?1:0;big=false;const end=new Date(d.getFullYear(),11,31),days=Math.round((end-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+    cn.textContent=days===1?'morgen':String(days);cs.textContent=days===1?'IST SILVESTER':'TAGE BIS SILVESTER'}
+  else if(ph==='eve'){show=lidAng>120?1:0;big=false;cn.textContent='heute';cs.textContent='IST SILVESTER'}
+  cnt.style.opacity=show;cn.classList.toggle('small',!big);
+  const sinceMidnight=hh*3600+mm*60+s;
+  const sigVisible=sigOn&&(SIGMODE==='always'?(show&&(ph==='countdown'||ph==='party'||ph==='after')):((ph==='party'&&sinceMidnight>=10)||(ph==='after'&&show)));
+  $('sigb').style.opacity=sigVisible?1:0;
+  if(first&&matchMedia('(pointer:fine)').matches)$('tip').textContent='KLICK ÖFFNET DEN DECKEL · MAUSRAD ODER DOPPELKLICK ZOOMT · ZIEHEN VERSCHIEBT';
+  if(first&&(ph==='december'||ph==='eve'||ph==='normal'))setTimeout(()=>{const p2=phase(now());if(!userLid&&(p2==='december'||p2==='eve'||p2==='normal'))$('tip').style.opacity=1},2500);
+  if(ph==='countdown'||ph==='party'||ph==='after')$('tip').style.opacity=0;
+  engineTick(ph,t);
+  prev=ph;first=false;fxFrame(t)}
+// ---- sharper images for zooming: 2x layers load when the viewer pinches in (or quietly after a few seconds) ----
+let hiDone=false;function loadHi(){if(hiDone)return;hiDone=true;
+  const swap=(img,src)=>{const n=new Image();n.src=src;n.decode().then(()=>{img.src=src}).catch(()=>{})};
+  for(const id of['case','balance','hour','minute','second'])swap($(id),`../layers2x/${id}.webp`);
+  swap(lids[0],'../layers2x/lid/lid_000.webp');swap(lids[18],'../layers2x/lid/lid_180.webp')}
+visualViewport?.addEventListener('resize',()=>{if(visualViewport.scale>1.15)loadHi()});
+if(!navigator.connection?.saveData)setTimeout(()=>(window.requestIdleCallback||setTimeout)(loadHi),6000);
+fit();bokeh($('bk'),{reduced});requestAnimationFrame(frame);
+Promise.all([...document.querySelectorAll('.watch img')].map(i=>i.decode().catch(()=>{}))).then(()=>$('load').remove());
+</script></body></html>

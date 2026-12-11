@@ -18,6 +18,8 @@ Eine path-traced Taschenuhr mit durchbrochenem Sprungdeckel und Skelettwerk zäh
 
 **Schärfe:** Beim Hineinzoomen (oder still nach ein paar Sekunden) lädt die Seite Ebenen in doppelter Auflösung (`layers2x/`).
 
+**Persönliche Fassung:** `/ac/` zeigt statt der Signatur den Gruß „wünschen Alkje & Christian“ (gleicher Ablauf, gleiche Parameter).
+
 **Parameter:** `?demo` blendet Test-Knöpfe für alle Phasen ein. `?sig=always|newyear|off` steuert die Signatur.
 
 **Rechte:** © Christian Köhler. Alle Rechte vorbehalten. Die Bilder, das 3D-Modell und das CK-Logo dürfen ohne Erlaubnis nicht weiterverwendet werden. Der Quellcode ist zur Ansicht veröffentlicht.
