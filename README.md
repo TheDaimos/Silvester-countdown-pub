@@ -14,6 +14,10 @@ Eine path-traced Taschenuhr mit durchbrochenem Sprungdeckel und Skelettwerk zäh
 | bis 6. Januar | Nachklang: Deckel offen, Neujahrsgruß, gelegentlich eine Rakete. |
 | restliches Jahr | ruhige Live-Taschenuhr |
 
+**Feuerwerk:** Die eigene Feuerwerk-Engine (`fw/`, aus Physical-Mechanics-FX) zeigt um Mitternacht nacheinander ganze Programme: Grand Show, Golden, Classic, Japanese, Silver & Ice, Bombardement. Im Nachklang steigen einzelne Effekte wie Herz, Stern, Weide, Goldregen oder Kugelblitz. WebGL2 mit Canvas-2D-Ausweichlösung, die Qualität passt sich dem Gerät an.
+
+**Schärfe:** Beim Hineinzoomen (oder still nach ein paar Sekunden) lädt die Seite Ebenen in doppelter Auflösung (`layers2x/`).
+
 **Parameter:** `?demo` blendet Test-Knöpfe für alle Phasen ein. `?sig=always|newyear|off` steuert die Signatur.
 
 **Rechte:** © Christian Köhler. Alle Rechte vorbehalten. Die Bilder, das 3D-Modell und das CK-Logo dürfen ohne Erlaubnis nicht weiterverwendet werden. Der Quellcode ist zur Ansicht veröffentlicht.
