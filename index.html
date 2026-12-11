@@ -20,9 +20,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
 .watch{position:absolute;left:50%;top:max(3svh,env(safe-area-inset-top));width:min(86vw,calc(86svh * 1000 / 1883));aspect-ratio:1000/1883;transform:translateX(-50%);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .watch img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
 .rot{position:absolute;inset:0;overflow:hidden;pointer-events:none}  /* rotating layers must not widen the page (mobile zoom-out) */
-.hand{transform-origin:var(--pivx) var(--pivy);filter:drop-shadow(-.4vh .7vh .5vh #000a)}
-#balance{transform-origin:53.5% 37.61%}
-.lidf{opacity:0;filter:drop-shadow(-.3vh .8vh .8vh #000b)}
+.hand{transform-origin:var(--pivx) var(--pivy);will-change:transform}
+#balance{transform-origin:53.5% 37.61%;will-change:transform}
+.lidf{opacity:0}
 .refl{position:absolute;left:14.5%;top:16.5%;width:71%;aspect-ratio:1;border-radius:50%;mix-blend-mode:screen;pointer-events:none;opacity:0}
 .count{position:absolute;left:0;right:0;top:77%;transform:translateY(-50%);text-align:center;pointer-events:none;transition:opacity .8s}
 .count .n{font:italic 600 min(9vh,13vw,84px)/1.05 Georgia,'Times New Roman',serif;padding-bottom:.2vh;background:linear-gradient(180deg,#fff,#e9eef4 45%,#b8c3cf 70%,#8f9bab);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .4vh .6vh #000c)}
@@ -35,6 +35,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
 .ctl button{background:#151c27cc;color:#e9eef4;border:1px solid #3a4a60;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}
 .badge{position:fixed;left:12px;top:12px;font-size:12px;opacity:.6;z-index:6;display:none}.demo .badge{display:block}
 .tip{position:fixed;left:0;right:0;bottom:max(1.5vh,env(safe-area-inset-bottom));text-align:center;font-size:11px;color:#8a8f99;letter-spacing:.08em;opacity:.0;transition:opacity 1.5s;pointer-events:none}
+#stage{position:fixed;inset:0;transform-origin:0 0;will-change:transform}
+#stage.zoomed{cursor:grab}#stage.drag{cursor:grabbing}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:#8a97a8;z-index:1}
 @media (prefers-reduced-motion:reduce){.count,.watch img.sigb{transition:none}}
 </style></head><body>
@@ -44,6 +46,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
 <div class="ctl">
  <button id="live">Live</button><button id="dec">Dezember</button><button id="eve">31.12. 20:00</button><button id="nye">ab 23:58:45</button><button id="nye2">ab 23:59:50</button><button id="ny1">01.01. 00:20</button><button id="after">03.01. Nachklang</button><button id="sigbtn">Signatur: an</button>
 </div>
+<div id="stage">
 <div class="watch" id="watch" title="Antippen: Deckel auf/zu" role="img" aria-label="Taschenuhr mit Silvester-Countdown">
  <div class="load" id="load">lädt …</div>
  <img id="case" src="layers/case.webp" alt="">
@@ -55,6 +58,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
  <div id="lids"></div>
  <div class="count" id="count" aria-live="polite"><div class="n" id="cn"></div><div class="s" id="cs"></div></div>
  <img id="sigb" class="sigb" src="ck-teiler.webp" alt="CK by Christian Köhler">
+</div>
 </div>
 <div class="tip" id="tip">ANTIPPEN ÖFFNET DEN DECKEL</div>
 <div class="flash" id="flash"></div>
@@ -85,8 +89,22 @@ function setLid(target,instant){lidFrom=lidAng;lidTo=target;lidT0=performance.no
 function lidAt(t){const d=lidTo-lidFrom;if(!d||reduced)return lidTo;
   if(d>0){let th=180*(1-Math.exp(-6*t)*(Math.cos(11*t)+6/11*Math.sin(11*t)));th=lidFrom+(th/180)*d;return th>180?360-th:th}
   const k=Math.min(1,t/.45);return lidFrom+d*(k*k*(3-2*k))}
-function drawLid(a){lidAng=a;const f=Math.max(0,Math.min(18,a/10)),i=Math.floor(f),w=f-i;lids.forEach((im,j)=>im.style.opacity=j===i?1-w*(j<18?1:0):j===i+1?w:0)}
-$('watch').onclick=()=>{userLid=true;setLid(lidTo>90?0:180);$('tip').style.opacity=0};
+const lidOp=new Array(19).fill(-1);
+function drawLid(a){lidAng=a;const f=Math.max(0,Math.min(18,a/10)),i=Math.floor(f),w=f-i;for(let j=0;j<19;j++){const o=j===i?1-w*(j<18?1:0):j===i+1?w:0,r=Math.round(o*100)/100;if(r!==lidOp[j]){lidOp[j]=r;lids[j].style.opacity=r}}}
+function toggleLid(){userLid=true;setLid(lidTo>90?0:180);$('tip').style.opacity=0}
+// ---- zoom for desktop browsers: mouse wheel, double-click, drag to pan, + / - / 0 keys (touch keeps native pinch) ----
+const stage=$('stage');let Z=1,TX=0,TY=0,drag=null,moved=false,clickT=0;
+function applyZ(){if(Z<=1.001){Z=1;TX=0;TY=0}
+  const W=innerWidth,H=innerHeight;TX=Math.min(0,Math.max(W-W*Z,TX));TY=Math.min(0,Math.max(H-H*Z,TY));
+  stage.style.transform=Z===1?'':`translate(${TX}px,${TY}px) scale(${Z})`;stage.classList.toggle('zoomed',Z>1);if(Z>1.15)loadHi()}
+function zoomAt(cx,cy,f){const nz=Math.max(1,Math.min(5,Z*f));TX=cx-(cx-TX)*(nz/Z);TY=cy-(cy-TY)*(nz/Z);Z=nz;applyZ()}
+addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.deltaMode?.05:.0016)))},{passive:false});
+addEventListener('keydown',e=>{const c=[innerWidth/2,innerHeight/2];if(e.key==='+'||e.key==='=')zoomAt(...c,1.4);else if(e.key==='-')zoomAt(...c,1/1.4);else if(e.key==='0'){Z=1;applyZ()}});
+stage.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||Z===1)return;drag={x:e.clientX,y:e.clientY,tx:TX,ty:TY};moved=false;stage.classList.add('drag');stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;TX=drag.tx+dx;TY=drag.ty+dy;applyZ()});
+stage.addEventListener('pointerup',()=>{drag=null;stage.classList.remove('drag')});
+stage.addEventListener('dblclick',e=>{clearTimeout(clickT);zoomAt(e.clientX,e.clientY,Z>1.5?1/Z:2.6)});
+$('watch').addEventListener('click',e=>{if(moved){moved=false;return}if(matchMedia('(pointer:fine)').matches){clearTimeout(clickT);clickT=setTimeout(toggleLid,260)}else toggleLid()});
 // ---- fireworks (light particles) + reflection in the crystal ----
 const fx=$('fx'),c=fx.getContext('2d');let P=[],glow=[0,0,0,0];
 function fit(){const d=Math.min(2,devicePixelRatio||1);fx.width=fx.clientWidth*d;fx.height=fx.clientHeight*d;c.setTransform(d,0,0,d,0,0)}
@@ -95,7 +113,8 @@ const COL=[[255,210,120],[255,120,90],[120,200,255],[200,140,255],[255,255,230],
 function burst(big=true){const W=fx.clientWidth,H=fx.clientHeight,x=W*(.15+.7*Math.random()),y=H*(.12+.4*Math.random()),col=COL[Math.random()*COL.length|0],n=reduced?30:(big?120:80);
   for(let i=0;i<n;i++){const a=Math.random()*6.283,v=60+Math.random()*190;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.45+Math.random()*.5,col})}glow=[...col,big?1:.6]}
 let lastF=performance.now();
-function fxFrame(t){const dt=Math.min(.05,(t-lastF)/1000);lastF=t;c.globalCompositeOperation='destination-out';c.fillStyle='rgba(0,0,0,.28)';c.fillRect(0,0,fx.clientWidth,fx.clientHeight);c.globalCompositeOperation='lighter';
+let fxDirty=true;
+function fxFrame(t){const dt=Math.min(.05,(t-lastF)/1000);lastF=t;if(!P.length&&!fxDirty){glow[3]*=Math.pow(.25,dt);const R=$('refl');R.style.opacity=glow[3]*.55;R.style.background=`radial-gradient(circle at 30% 25%,rgba(${glow[0]},${glow[1]},${glow[2]},.9),rgba(${glow[0]},${glow[1]},${glow[2]},.15) 45%,transparent 70%)`;return}fxDirty=P.length>0;c.globalCompositeOperation='destination-out';c.fillStyle='rgba(0,0,0,.28)';c.fillRect(0,0,fx.clientWidth,fx.clientHeight);c.globalCompositeOperation='lighter';
   P=P.filter(p=>(p.l-=dt*p.d)>0);for(const p of P){p.vy+=70*dt;p.vx*=.985;p.vy*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt;const [r,g,b]=p.col;c.fillStyle=`rgba(${r},${g},${b},${p.l})`;c.beginPath();c.arc(p.x,p.y,1.6+p.l,0,6.283);c.fill()}
   glow[3]*=Math.pow(.25,dt);const R=$('refl');R.style.opacity=glow[3]*.55;R.style.background=`radial-gradient(circle at 30% 25%,rgba(${glow[0]},${glow[1]},${glow[2]},.9),rgba(${glow[0]},${glow[1]},${glow[2]},.15) 45%,transparent 70%)`}
 // ---- fireworks engine (own physics engine from Physical-Mechanics-FX): full programmes at midnight, single shells later ----
@@ -103,7 +122,7 @@ let eng=null,engP=null,progI=0,partyOn=false,nextSingle=0;
 const PROGS=['grand','golden','classic','japanese','silver','mega','bombardment'];
 const SINGLES=['heart','star','willow','goldRain','silverWillow','kugelblitz','chrysanthemum','peony','dahlia','brocade','kamuro','palm','ring','saturn'].filter(n=>PLIST.includes(n));
 const xs=()=>Math.min(1,(innerWidth/2)/(innerHeight/330)/260);          // squeeze the show horizontally on portrait phones
-function getEngine(){if(!engP){engP=Engine.create($('fwhost'),{seed:(Date.now()%99991)|0,opts:{reducedMotion:reduced}}).then(e=>{eng=e;
+function getEngine(){if(!engP){engP=Engine.create($('fwhost'),{seed:(Date.now()%99991)|0,opts:{reducedMotion:reduced,quality:2,density:.85}}).then(e=>{eng=e;
     e.page=dpr=>({s:innerHeight/330*dpr,offX:-innerWidth/2*dpr,offY:0,cardH:innerHeight*dpr*.99});
     e.sim.place=ev=>{ev.x*=xs();ev.z*=.6};e.start();return e}).catch(err=>{console.warn('[fireworks]',err);return null})}return engP}
 function engineTick(ph,t){
@@ -144,6 +163,7 @@ function frame(t){requestAnimationFrame(frame);const d=now(),s=d.getSeconds()+d.
   const sinceMidnight=hh*3600+mm*60+s;
   const sigVisible=sigOn&&(SIGMODE==='always'?(show&&(ph==='countdown'||ph==='party'||ph==='after')):((ph==='party'&&sinceMidnight>=10)||(ph==='after'&&show)));
   $('sigb').style.opacity=sigVisible?1:0;
+  if(first&&matchMedia('(pointer:fine)').matches)$('tip').textContent='KLICK ÖFFNET DEN DECKEL · MAUSRAD ODER DOPPELKLICK ZOOMT · ZIEHEN VERSCHIEBT';
   if(first&&(ph==='december'||ph==='eve'||ph==='normal'))setTimeout(()=>{const p2=phase(now());if(!userLid&&(p2==='december'||p2==='eve'||p2==='normal'))$('tip').style.opacity=1},2500);
   if(ph==='countdown'||ph==='party'||ph==='after')$('tip').style.opacity=0;
   engineTick(ph,t);
