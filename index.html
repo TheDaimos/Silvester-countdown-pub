@@ -26,7 +26,7 @@ html,body{margin:0;height:100%;overflow:hidden;color:#e9eef4;font:14px system-ui
 .count .n{font:italic 600 min(9vh,13vw,84px)/1.05 Georgia,'Times New Roman',serif;padding-bottom:.2vh;background:linear-gradient(180deg,#fff,#e9eef4 45%,#b8c3cf 70%,#8f9bab);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .4vh .6vh #000c)}
 .count .n.small{font-size:min(6vh,9vw,56px)}
 .count .s{color:#c4ccd8;font-size:min(1.2vh,2.2vw,10px);letter-spacing:.12em;margin-top:.5vh}
-.watch img.sigb{position:absolute;inset:auto;left:50%;top:100.5%;width:52%;height:auto;transform:translateX(-50%);opacity:0;transition:opacity 3.5s ease-in-out 1.2s;pointer-events:none;filter:drop-shadow(0 .3vh .5vh #000c)}
+.watch img.sigb{position:absolute;inset:auto;left:50%;top:100.5%;width:52%;height:auto;transform:translateX(-50%);opacity:0;transition:opacity 3s ease-in-out;pointer-events:none;filter:drop-shadow(0 .3vh .5vh #000c)}
 .flash{position:fixed;inset:0;background:radial-gradient(circle at 50% 34%,#fff,#ffe9b0 20%,#0000 60%);opacity:0;pointer-events:none;z-index:4}
 .ctl{position:fixed;right:10px;top:10px;display:none;flex-wrap:wrap;gap:6px;z-index:6;max-width:70vw;justify-content:flex-end}
 .demo .ctl{display:flex}
@@ -94,8 +94,8 @@ let lastF=performance.now();
 function fxFrame(t){const dt=Math.min(.05,(t-lastF)/1000);lastF=t;c.globalCompositeOperation='destination-out';c.fillStyle='rgba(0,0,0,.28)';c.fillRect(0,0,fx.clientWidth,fx.clientHeight);c.globalCompositeOperation='lighter';
   P=P.filter(p=>(p.l-=dt*p.d)>0);for(const p of P){p.vy+=70*dt;p.vx*=.985;p.vy*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt;const [r,g,b]=p.col;c.fillStyle=`rgba(${r},${g},${b},${p.l})`;c.beginPath();c.arc(p.x,p.y,1.6+p.l,0,6.283);c.fill()}
   glow[3]*=Math.pow(.25,dt);const R=$('refl');R.style.opacity=glow[3]*.55;R.style.background=`radial-gradient(circle at 30% 25%,rgba(${glow[0]},${glow[1]},${glow[2]},.9),rgba(${glow[0]},${glow[1]},${glow[2]},.15) 45%,transparent 70%)`}
-// ---- signature: 'always' (default here) | 'newyear' | 'off' ----
-const SIGMODE=Q.get('sig')||'always';let sigOn=SIGMODE!=='off';
+// ---- signature: 'newyear' (default: fades in from 00:00:10 over ~3 s) | 'always' | 'off' ----
+const SIGMODE=Q.get('sig')||'newyear';let sigOn=SIGMODE!=='off';
 $('sigbtn').textContent='Signatur: '+(sigOn?'an':'aus');$('sigbtn').onclick=()=>{sigOn=!sigOn;$('sigbtn').textContent='Signatur: '+(sigOn?'an':'aus')};
 // ---- main loop ----
 let fired=false,nextBurst=0,prev='',first=true;
@@ -122,7 +122,8 @@ function frame(t){requestAnimationFrame(frame);const d=now(),s=d.getSeconds()+d.
     cn.textContent=days===1?'morgen':String(days);cs.textContent=days===1?'IST SILVESTER':'TAGE BIS SILVESTER'}
   else if(ph==='eve'){show=lidAng>120?1:0;big=false;cn.textContent='heute';cs.textContent='IST SILVESTER'}
   cnt.style.opacity=show;cn.classList.toggle('small',!big);
-  const sigVisible=sigOn&&(SIGMODE==='always'?(show&&(ph==='countdown'||ph==='party'||ph==='after')):(ph==='party'||ph==='after')&&show);
+  const sinceMidnight=hh*3600+mm*60+s;
+  const sigVisible=sigOn&&(SIGMODE==='always'?(show&&(ph==='countdown'||ph==='party'||ph==='after')):((ph==='party'&&sinceMidnight>=10)||(ph==='after'&&show)));
   $('sigb').style.opacity=sigVisible?1:0;
   if(first&&(ph==='december'||ph==='eve'||ph==='normal'))setTimeout(()=>{const p2=phase(now());if(!userLid&&(p2==='december'||p2==='eve'||p2==='normal'))$('tip').style.opacity=1},2500);
   if(ph==='countdown'||ph==='party'||ph==='after')$('tip').style.opacity=0;

@@ -10,7 +10,7 @@ Eine path-traced Taschenuhr mit durchbrochenem Sprungdeckel und Skelettwerk zäh
 |---|---|
 | 1.–30. Dezember | Die Uhr läuft live. Antippen öffnet den Deckel, im Ring steht „noch X Tage bis Silvester“. |
 | 31. Dezember | „heute ist Silvester“. Ab 23:58 wird es ruhig, um 23:59:00 springt der Deckel auf und der Countdown läuft. |
-| 1. Januar, 00:00–00:30 | Blitz, Feuerwerk, „Frohes neues Jahr“, die Signatur steht unter der Uhr. |
+| 1. Januar, 00:00–00:30 | Blitz, Feuerwerk, „Frohes neues Jahr“. Ab 00:00:10 blendet die Signatur über ca. 3 s unter der Uhr ein. |
 | bis 6. Januar | Nachklang: Deckel offen, Neujahrsgruß, gelegentlich eine Rakete. |
 | restliches Jahr | ruhige Live-Taschenuhr |
 
