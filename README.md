@@ -1,0 +1,21 @@
+# Silvester-Countdown
+
+**CK by Christian Köhler**
+
+Eine path-traced Taschenuhr mit durchbrochenem Sprungdeckel und Skelettwerk zählt die letzte Minute des Jahres herunter. Um 23:59 springt der Deckel auf, um Mitternacht gibt es Feuerwerk.
+
+**Ablauf (nach der Ortszeit des Geräts)**
+
+| Zeitraum | Anzeige |
+|---|---|
+| 1.–30. Dezember | Die Uhr läuft live. Antippen öffnet den Deckel, im Ring steht „noch X Tage bis Silvester“. |
+| 31. Dezember | „heute ist Silvester“. Ab 23:58 wird es ruhig, um 23:59:00 springt der Deckel auf und der Countdown läuft. |
+| 1. Januar, 00:00–00:30 | Blitz, Feuerwerk, „Frohes neues Jahr“, die Signatur steht unter der Uhr. |
+| bis 6. Januar | Nachklang: Deckel offen, Neujahrsgruß, gelegentlich eine Rakete. |
+| restliches Jahr | ruhige Live-Taschenuhr |
+
+**Parameter:** `?demo` blendet Test-Knöpfe für alle Phasen ein. `?sig=always|newyear|off` steuert die Signatur.
+
+**Rechte:** © Christian Köhler. Alle Rechte vorbehalten. Die Bilder, das 3D-Modell und das CK-Logo dürfen ohne Erlaubnis nicht weiterverwendet werden. Der Quellcode ist zur Ansicht veröffentlicht.
+
+Die Quellen (3D-Modell, Render-Pipeline) liegen im privaten Repo Physical-Mechanics-FX.
