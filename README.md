@@ -18,6 +18,8 @@ Eine path-traced Taschenuhr mit durchbrochenem Sprungdeckel und Skelettwerk zäh
 
 **Schärfe:** Beim Hineinzoomen (oder still nach ein paar Sekunden) lädt die Seite Ebenen in doppelter Auflösung (`layers2x/`).
 
+**Zoomen:** Auf Smartphone und Tablet vergrößern zwei Finger die Uhr bis maximal 5×, auch innerhalb eines eingebetteten Dialogs. Vergrößerte Ansichten lassen sich mit einem Finger verschieben. Am Desktop bleiben Mausrad, Doppelklick, Ziehen und die Tasten `+`, `-`, `0` erhalten. Eine Zoom- oder Verschiebegeste öffnet bzw. schließt den Deckel nicht versehentlich. Die gemeinsame Steuerung liegt in `watch-zoom.js`; gezielte Tests: `node --test tests/watch-zoom.test.mjs`.
+
 **Persönliche Fassung:** `/ac/` zeigt statt der Signatur den Gruß „wünschen Alkje & Christian“ (gleicher Ablauf, gleiche Parameter).
 
 **Parameter:** `?demo` blendet Test-Knöpfe für alle Phasen ein. `?sig=always|newyear|off` steuert die Signatur.

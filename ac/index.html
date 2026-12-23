@@ -40,7 +40,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
 .ctl button{background:#151c27cc;color:#e9eef4;border:1px solid #3a4a60;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}
 .badge{position:fixed;left:12px;top:12px;font-size:12px;opacity:.6;z-index:6;display:none}.demo .badge{display:block}
 .tip{position:fixed;left:0;right:0;bottom:max(1.5vh,env(safe-area-inset-bottom));text-align:center;font-size:11px;color:#8a8f99;letter-spacing:.08em;opacity:.0;transition:opacity 1.5s;pointer-events:none}
-#stage{position:fixed;inset:0;transform-origin:0 0;will-change:transform}
+#stage{touch-action:none;position:fixed;inset:0;transform-origin:0 0;will-change:transform}
 #stage.zoomed{cursor:grab}#stage.drag{cursor:grabbing}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:#8a97a8;z-index:1}
 @media (prefers-reduced-motion:reduce){.count,.watch img.sigb{transition:none}}
@@ -65,11 +65,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
  <div id="sigb" class="greet"><div class="w">wünschen</div><div class="names">Alkje &amp; Christian</div></div>
 </div>
 </div>
-<div class="tip" id="tip">ANTIPPEN ÖFFNET DEN DECKEL</div>
+<div class="tip" id="tip">ANTIPPEN ÖFFNET DEN DECKEL · ZWEI FINGER ZOOMEN</div>
 <div class="flash" id="flash"></div>
 <canvas id="fx"></canvas>
 <script type="module">
 import {bokeh} from '../bokeh.js';
+import {bindWatchZoom} from '../watch-zoom.js?v=20261223-1';
 import {Engine,PLIST,VLIST} from '../fw/engine.js';
 const $=id=>document.getElementById(id),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const Q=new URLSearchParams(location.search);if(Q.has('demo'))document.body.classList.add('demo');
@@ -97,21 +98,8 @@ function lidAt(t){const d=lidTo-lidFrom;if(!d||reduced)return lidTo;
 const lidOp=new Array(19).fill(-1);
 function drawLid(a){lidAng=a;const f=Math.max(0,Math.min(18,a/10)),i=Math.floor(f),w=f-i;for(let j=0;j<19;j++){const o=j===i?1-w*(j<18?1:0):j===i+1?w:0,r=Math.round(o*100)/100;if(r!==lidOp[j]){lidOp[j]=r;lids[j].style.opacity=r}}}
 function toggleLid(){userLid=true;setLid(lidTo>90?0:180);$('tip').style.opacity=0}
-// ---- zoom for desktop browsers: mouse wheel, double-click, drag to pan, + / - / 0 keys (touch keeps native pinch) ----
-const stage=$('stage');let Z=1,TX=0,TY=0,drag=null,moved=false,clickT=0;
-function applyZ(){if(Z<=1.001){Z=1;TX=0;TY=0}
-  const W=innerWidth,H=innerHeight;TX=Math.min(0,Math.max(W-W*Z,TX));TY=Math.min(0,Math.max(H-H*Z,TY));
-  stage.style.transform=Z===1?'':`translate(${TX}px,${TY}px) scale(${Z})`;stage.classList.toggle('zoomed',Z>1);if(Z>1.15)loadHi()}
-function zoomAt(cx,cy,f){const nz=Math.max(1,Math.min(5,Z*f));TX=cx-(cx-TX)*(nz/Z);TY=cy-(cy-TY)*(nz/Z);Z=nz;applyZ()}
-addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.deltaMode?.05:.0016)))},{passive:false});
-addEventListener('keydown',e=>{const c=[innerWidth/2,innerHeight/2];if(e.key==='+'||e.key==='=')zoomAt(...c,1.4);else if(e.key==='-')zoomAt(...c,1/1.4);else if(e.key==='0'){Z=1;applyZ()}});
-stage.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||Z===1)return;drag={x:e.clientX,y:e.clientY,tx:TX,ty:TY};moved=false;stage.classList.add('drag');stage.setPointerCapture(e.pointerId)});
-stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;TX=drag.tx+dx;TY=drag.ty+dy;applyZ()});
-stage.addEventListener('pointerup',()=>{drag=null;stage.classList.remove('drag')});
-stage.addEventListener('dblclick',e=>{clearTimeout(clickT);zoomAt(e.clientX,e.clientY,Z>1.5?1/Z:2.6)});
-// the click is caught on the stage (pointer capture while zoomed sends it there) and counts when it lands on the watch
-stage.addEventListener('click',e=>{if(moved){moved=false;return}const r=$('watch').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
-  if(matchMedia('(pointer:fine)').matches){clearTimeout(clickT);clickT=setTimeout(toggleLid,260)}else toggleLid()});
+// Shared pointer zoom also works inside the Weather Station Premium iframe.
+bindWatchZoom({stage:$('stage'),watch:$('watch'),onActivate:toggleLid,onZoom:loadHi});
 // ---- fireworks (light particles) + reflection in the crystal ----
 const fx=$('fx'),c=fx.getContext('2d');let P=[],glow=[0,0,0,0];
 function fit(){const d=Math.min(2,devicePixelRatio||1);fx.width=fx.clientWidth*d;fx.height=fx.clientHeight*d;c.setTransform(d,0,0,d,0,0)}
