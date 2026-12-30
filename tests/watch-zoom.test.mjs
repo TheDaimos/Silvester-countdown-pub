@@ -54,3 +54,24 @@ test('the stage is only promoted while it moves, so a resting zoom is painted sh
  assert.ok(!classes.has('moving'),'released after the view rests');assert.ok(classes.has('zoomed'));
  c.destroy();
 });
+
+test('at rest the zoom becomes a real layout (sharp on every engine); a new gesture returns to the transform',async()=>{
+ const props=new Map(),wstyle={setProperty:(k,v)=>props.set(k,v),removeProperty:k=>props.delete(k)};
+ const events=new Map(),classes=new Set();
+ const stage={style:{},classList:{toggle:(c,on)=>on?classes.add(c):classes.delete(c),remove:c=>classes.delete(c)},addEventListener:(k,v)=>events.set(k,v),removeEventListener:k=>events.delete(k),setPointerCapture(){}};
+ const view={innerWidth:400,innerHeight:800,matchMedia:()=>({matches:false}),addEventListener(){},removeEventListener(){}};
+ let scale=1;const parse=()=>{const m=/scale\(([\d.]+)\)/.exec(stage.style.transform||'');if(m)scale=Number(m[1]);};
+ // unscaled watch: left 50, top 20, width 300; the mock follows the stage transform like a browser would
+ const watch={style:wstyle,getBoundingClientRect(){parse();const t=[...(stage.style.transform||'').matchAll(/-?\d+(?:\.\d+)?/g)].map(Number);const tx=t[0]||0,ty=t[1]||0;return {left:tx+50*scale,top:ty+20*scale,right:tx+350*scale,bottom:ty+585*scale};}};
+ const c=bindWatchZoom({stage,watch,view,onActivate(){},onZoom(){}});
+ const ev=(type,id,x,y)=>events.get(type)({type,pointerType:'touch',pointerId:id,clientX:x,clientY:y,button:0,preventDefault(){}});
+ ev('pointerdown',1,150,300);ev('pointerdown',2,250,300);ev('pointermove',2,350,300);ev('pointerup',1,150,300);ev('pointerup',2,350,300);
+ const s=c.state();assert.equal(s.scale,2);assert.equal(s.crisp,false);
+ await new Promise(r=>setTimeout(r,260));
+ assert.equal(c.state().crisp,true);assert.equal(props.get('--z'),'2');
+ assert.equal(stage.style.transform,`translate(${s.tx}px,${s.ty}px)`);
+ assert.equal(wstyle.left,'100px');assert.equal(wstyle.top,'40px');assert.equal(wstyle.transform,'none');assert.ok(classes.has('crisp'));
+ ev('pointerdown',3,200,300);ev('pointermove',3,210,310);
+ assert.equal(c.state().crisp,false);assert.equal(props.has('--z'),false);assert.match(stage.style.transform,/scale\(2\)/);
+ ev('pointerup',3,210,310);c.destroy();
+});

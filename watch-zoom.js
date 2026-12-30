@@ -1,14 +1,32 @@
 /* © Christian Köhler. Shared interaction for the original and personal watch. */
 export function bindWatchZoom({stage,watch,onActivate,onZoom,view=window}){
- let scale=1,tx=0,ty=0,gesture=null,blocked=false,clickTimer,settleTimer;
+ let scale=1,tx=0,ty=0,gesture=null,blocked=false,clickTimer,settleTimer,crisp=null;
  const points=new Map(),listeners=[];
  const listen=(target,type,fn,opts)=>{target.addEventListener(type,fn,opts);listeners.push(()=>target.removeEventListener(type,fn,opts));};
  /* Promote the stage to its own layer only while it moves. With a permanent will-change:transform the browser keeps
     the picture rasterised at the starting size and a 3–5× zoom shows an enlarged, blurred bitmap. Once the view rests,
     it is painted again at the new scale from the high-resolution layers. */
- function moving(){stage.classList.toggle('moving',true);clearTimeout(settleTimer);settleTimer=setTimeout(()=>{if(!points.size)stage.classList.toggle('moving',false);},220);}
+ function moving(){stage.classList.toggle('moving',true);clearTimeout(settleTimer);settleTimer=setTimeout(()=>{if(!points.size){stage.classList.toggle('moving',false);sharpen();}},220);}
+ /* 2026-12-30 (2): Whether a browser re-rasterises a scaled layer is its own decision; Safari on iPhone/iPad keeps
+    fixed, composited layers at their old raster. So at rest the zoom is not a scaled picture: the watch is laid out
+    again at its zoomed size (--z multiplies width and text, left/top in px), and only a translation remains on the
+    stage. Every engine then draws the images and text from their sources at full size. During a gesture the cheap
+    transform is used again. */
+ const canLayout=()=>!!(watch&&watch.style&&typeof watch.getBoundingClientRect==='function'&&typeof watch.style.setProperty==='function');
+ function sharpen(){
+  if(scale<=1||!canLayout())return;
+  if(!crisp){const r=watch.getBoundingClientRect();crisp={left:(r.left-tx)/scale,top:(r.top-ty)/scale};}
+  watch.style.setProperty('--z',String(scale));
+  watch.style.left=crisp.left*scale+'px';watch.style.top=crisp.top*scale+'px';watch.style.transform='none';
+  stage.style.transform=`translate(${tx}px,${ty}px)`;stage.classList.toggle('crisp',true);
+ }
+ function unsharpen(){
+  if(!crisp)return;crisp=null;
+  watch.style.removeProperty('--z');watch.style.left='';watch.style.top='';watch.style.transform='';
+  stage.classList.toggle('crisp',false);
+ }
  function apply(){
-  moving();
+  unsharpen();moving();
   if(scale<=1.001){scale=1;tx=0;ty=0;}
   tx=Math.min(0,Math.max(view.innerWidth*(1-scale),tx));
   ty=Math.min(0,Math.max(view.innerHeight*(1-scale),ty));
@@ -79,5 +97,6 @@ export function bindWatchZoom({stage,watch,onActivate,onZoom,view=window}){
   event.preventDefault();
  });
  listen(view,'resize',()=>{apply();rebase();});
- return {destroy(){clearTimeout(clickTimer);clearTimeout(settleTimer);stage.classList.remove('moving');for(const remove of listeners)remove();points.clear();stage.classList.remove('drag');}};
+ return {state:()=>({scale,tx,ty,crisp:!!crisp}),
+  destroy(){clearTimeout(clickTimer);clearTimeout(settleTimer);unsharpen();stage.classList.remove('moving');for(const remove of listeners)remove();points.clear();stage.classList.remove('drag');}};
 }
