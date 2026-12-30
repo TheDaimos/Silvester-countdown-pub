@@ -1,9 +1,14 @@
 /* © Christian Köhler. Shared interaction for the original and personal watch. */
 export function bindWatchZoom({stage,watch,onActivate,onZoom,view=window}){
- let scale=1,tx=0,ty=0,gesture=null,blocked=false,clickTimer;
+ let scale=1,tx=0,ty=0,gesture=null,blocked=false,clickTimer,settleTimer;
  const points=new Map(),listeners=[];
  const listen=(target,type,fn,opts)=>{target.addEventListener(type,fn,opts);listeners.push(()=>target.removeEventListener(type,fn,opts));};
+ /* Promote the stage to its own layer only while it moves. With a permanent will-change:transform the browser keeps
+    the picture rasterised at the starting size and a 3–5× zoom shows an enlarged, blurred bitmap. Once the view rests,
+    it is painted again at the new scale from the high-resolution layers. */
+ function moving(){stage.classList.toggle('moving',true);clearTimeout(settleTimer);settleTimer=setTimeout(()=>{if(!points.size)stage.classList.toggle('moving',false);},220);}
  function apply(){
+  moving();
   if(scale<=1.001){scale=1;tx=0;ty=0;}
   tx=Math.min(0,Math.max(view.innerWidth*(1-scale),tx));
   ty=Math.min(0,Math.max(view.innerHeight*(1-scale),ty));
@@ -47,6 +52,7 @@ export function bindWatchZoom({stage,watch,onActivate,onZoom,view=window}){
  });
  const release=event=>{
   if(!points.delete(event.pointerId))return;
+  if(!points.size)moving();
   if(event.type==='pointercancel'||event.type==='lostpointercapture')blocked=true;
   rebase();
  };
@@ -73,5 +79,5 @@ export function bindWatchZoom({stage,watch,onActivate,onZoom,view=window}){
   event.preventDefault();
  });
  listen(view,'resize',()=>{apply();rebase();});
- return {destroy(){clearTimeout(clickTimer);for(const remove of listeners)remove();points.clear();stage.classList.remove('drag');}};
+ return {destroy(){clearTimeout(clickTimer);clearTimeout(settleTimer);stage.classList.remove('moving');for(const remove of listeners)remove();points.clear();stage.classList.remove('drag');}};
 }

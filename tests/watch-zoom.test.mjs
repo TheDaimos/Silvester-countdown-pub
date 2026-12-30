@@ -41,3 +41,16 @@ test('cancelled touch gestures cannot activate the lid; ordinary tap still works
  f.pointer('pointerdown',2,150,200);f.pointer('pointerup',2,150,200);
  f.stage.emit('click',{clientX:150,clientY:200});assert.equal(f.taps(),1);f.controller.destroy();
 });
+
+test('the stage is only promoted while it moves, so a resting zoom is painted sharp again',async()=>{
+ const classes=new Set(),events=new Map();
+ const stage={style:{},classList:{toggle(k,on){on===undefined?(classes.has(k)?classes.delete(k):classes.add(k)):on?classes.add(k):classes.delete(k);},remove(k){classes.delete(k);}},
+  addEventListener(k,v){events.set(k,v);},removeEventListener(k){events.delete(k);},setPointerCapture(){}};
+ const view={innerWidth:390,innerHeight:740,matchMedia:()=>({matches:false}),addEventListener(k,v){events.set('view:'+k,v);},removeEventListener(){}};
+ const c=bindWatchZoom({stage,view,watch:{getBoundingClientRect:()=>({left:0,right:390,top:0,bottom:740})},onActivate(){},onZoom(){}});
+ events.get('view:wheel')({deltaY:-400,deltaMode:0,clientX:195,clientY:300,preventDefault(){}});
+ assert.ok(classes.has('moving'),'promoted while zooming');assert.ok(classes.has('zoomed'));
+ await new Promise(r=>setTimeout(r,300));
+ assert.ok(!classes.has('moving'),'released after the view rests');assert.ok(classes.has('zoomed'));
+ c.destroy();
+});

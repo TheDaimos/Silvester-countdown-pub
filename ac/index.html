@@ -40,7 +40,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
 .ctl button{background:#151c27cc;color:#e9eef4;border:1px solid #3a4a60;border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}
 .badge{position:fixed;left:12px;top:12px;font-size:12px;opacity:.6;z-index:6;display:none}.demo .badge{display:block}
 .tip{position:fixed;left:0;right:0;bottom:max(1.5vh,env(safe-area-inset-bottom));text-align:center;font-size:11px;color:#8a8f99;letter-spacing:.08em;opacity:.0;transition:opacity 1.5s;pointer-events:none}
-#stage{touch-action:none;position:fixed;inset:0;transform-origin:0 0;will-change:transform}
+#stage{touch-action:none;position:fixed;inset:0;transform-origin:0 0}#stage.moving{will-change:transform}#stage.zoomed:not(.moving) .hand,#stage.zoomed:not(.moving) #balance{will-change:auto}
 #stage.zoomed{cursor:grab}#stage.drag{cursor:grabbing}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:#8a97a8;z-index:1}
 @media (prefers-reduced-motion:reduce){.count,.watch img.sigb{transition:none}}
@@ -70,7 +70,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
 <canvas id="fx"></canvas>
 <script type="module">
 import {bokeh} from '../bokeh.js';
-import {bindWatchZoom} from '../watch-zoom.js?v=20261223-1';
+import {bindWatchZoom} from '../watch-zoom.js?v=20261230-1';
 import {Engine,PLIST,VLIST} from '../fw/engine.js';
 const $=id=>document.getElementById(id),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const Q=new URLSearchParams(location.search);if(Q.has('demo'))document.body.classList.add('demo');
