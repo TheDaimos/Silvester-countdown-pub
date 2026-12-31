@@ -62,7 +62,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
  <div class="refl" id="refl"></div>
  <div id="lids"></div>
  <div class="count" id="count" aria-live="polite"><div class="n" id="cn"></div><div class="s" id="cs"></div></div>
- <div id="sigb" class="greet"><div class="w">wünschen</div><div class="names">Alkje &amp; Christian</div></div>
+ <div id="sigb" class="greet"><div class="w" id="rutsch">Einen guten Rutsch</div><div class="w">wünschen</div><div class="names">Alkje und Christian</div></div>
 </div>
 </div>
 <div class="tip" id="tip">ANTIPPEN ÖFFNET DEN DECKEL · ZWEI FINGER ZOOMEN</div>
@@ -146,18 +146,25 @@ function frame(t){requestAnimationFrame(frame);const d=now(),s=d.getSeconds()+d.
     if((ph==='normal'||ph==='december'||ph==='eve'||(ph==='countdown'&&mm===58))&&prev!==ph&&prev)setLid(0)}
   drawLid(lidAt((t-lidT0)/1000));
   let show=0,big=true;
-  if(ph==='countdown'){const left=(60-mm)*60-s,L=Math.ceil(left);show=1;cn.textContent=L<=10?String(L):`${Math.floor(L/60)}:${String(L%60).padStart(2,'0')}`;cs.textContent='BIS MITTERNACHT'}
+  // remaining time until midnight: h:mm:ss, m:ss, then single seconds
+  const rest=Math.ceil(86400-(hh*3600+mm*60+s)),two=n=>String(n).padStart(2,'0');
+  const restText=rest<=10?String(rest):(rest>=3600?`${Math.floor(rest/3600)}:${two(Math.floor(rest/60)%60)}`:String(Math.floor(rest/60)))+`:${two(rest%60)}`;
+  if(ph==='countdown'){show=1;cn.textContent=restText;cs.textContent='BIS MITTERNACHT'}
   else if(ph==='party'){show=1;cn.textContent=String(d.getFullYear());cs.textContent='FROHES NEUES JAHR';
     if(!fired&&prev==='countdown'){fired=true;$('flash').animate([{opacity:0},{opacity:.95},{opacity:0}],{duration:reduced?1:1400,easing:'ease-out'})}}
   else if(ph==='after'){show=lidAng>120?1:0;big=false;cn.textContent=String(d.getFullYear());cs.textContent='FROHES NEUES JAHR';
 }
   else if(ph==='december'){show=lidAng>120?1:0;big=false;const end=new Date(d.getFullYear(),11,31),days=Math.round((end-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
     cn.textContent=days===1?'morgen':String(days);cs.textContent=days===1?'IST SILVESTER':'TAGE BIS SILVESTER'}
-  else if(ph==='eve'){show=lidAng>120?1:0;big=false;cn.textContent='heute';cs.textContent='IST SILVESTER'}
+  else if(ph==='eve'){show=lidAng>120?1:0;big=false;cn.textContent=restText;cs.textContent='BIS MITTERNACHT'}
   cnt.style.opacity=show;cn.classList.toggle('small',!big);
   const sinceMidnight=hh*3600+mm*60+s;
   const sigVisible=sigOn&&(SIGMODE==='always'?(show&&(ph==='countdown'||ph==='party'||ph==='after')):((ph==='party'&&sinceMidnight>=10)||(ph==='after'&&show)));
-  $('sigb').style.opacity=sigVisible?1:0;
+  // before midnight the greeting appears with the opened lid; afterwards as before (without the first line)
+  const before=ph==='eve'||ph==='countdown';
+  if(before||ph==='party'||ph==='after')$('rutsch').style.display=before?'':'none';
+  $('sigb').style.transitionDuration=before?'1s':'3s';
+  $('sigb').style.opacity=(before?sigOn&&lidAng>120:sigVisible)?1:0;
   if(first&&matchMedia('(pointer:fine)').matches)$('tip').textContent='KLICK ÖFFNET DEN DECKEL · MAUSRAD ODER DOPPELKLICK ZOOMT · ZIEHEN VERSCHIEBT';
   if(first&&(ph==='december'||ph==='eve'||ph==='normal'))setTimeout(()=>{const p2=phase(now());if(!userLid&&(p2==='december'||p2==='eve'||p2==='normal'))$('tip').style.opacity=1},2500);
   if(ph==='countdown'||ph==='party'||ph==='after')$('tip').style.opacity=0;
